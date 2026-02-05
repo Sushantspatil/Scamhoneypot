@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scam Detector & Honey-Pot</title>
+    <style>
+        :root {
+            --primary: #FF4B2B;
+            --dark: #121212;
+            --light: #1E1E1E;
+            --text: #ffffff;
+            --scammer: #2C2C2C;
+            --me: #FF4B2B;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar for Intelligence */
+        .sidebar {
+            width: 350px;
+            background-color: var(--light);
+            border-right: 1px solid #333;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card {
+            background: #2A2A2A;
+            padding: 15px;
+            border-radius: 12px;
+            border: 1px solid #333;
+        }
+
+        .card h3 {
+            margin: 0 0 10px 0;
+            font-size: 0.9rem;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat {
+            font-size: 1.2rem;
+            font-weight: bold;
+        }
+
+        .detected-item {
+            background: rgba(255, 75, 43, 0.1);
+            color: var(--primary);
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            display: inline-block;
+            word-break: break-all;
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 70%;
+            padding: 12px 18px;
+            border-radius: 12px;
+            line-height: 1.5;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message.scammer {
+            align-self: flex-start;
+            background-color: var(--scammer);
+            border-bottom-left-radius: 2px;
+        }
+
+        .message.agent {
+            align-self: flex-end;
+            background-color: var(--me);
+            border-bottom-right-radius: 2px;
+        }
+
+        .message-label {
+            font-size: 0.75rem;
+            margin-bottom: 4px;
+            opacity: 0.7;
+        }
+
+        /* Input Area */
+        .input-area {
+            padding: 20px;
+            background: var(--light);
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border-radius: 8px;
+            border: 1px solid #333;
+            background: #111;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0 25px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        button:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        /* Status Badge */
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .badge.safe {
+            background: #2ecc71;
+            color: #000;
+        }
+
+        .badge.danger {
+            background: #e74c3c;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <div class="logo">
+            🛡️ CyberSentry
+        </div>
+
+        <div class="card">
+            <h3>Threat Status</h3>
+            <div id="status-badge" class="badge safe">Monitoring</div>
+            <div style="margin-top: 10px; font-size: 0.9rem; color: #aaa;">
+                Scam Probability: <span id="scam-score">0</span>%
+            </div>
+        </div>
+
+        <div class="card">
+            <h3>Extracted Intelligence</h3>
+            <div id="intel-container">
+                <div class="detected-item" style="background: none; color: #666; padding: 0;">No info extracted yet...
+                </div>
+            </div>
+        </div>
+
+        <div class="card" style="margin-top: auto;">
+            <p style="font-size: 0.8rem; color: #666;">
+                <b>System:</b> Active<br>
+                <b>Persona:</b> "Ramesh" (Elderly Victim)<br>
+                <b>Mode:</b> Autonomous
+            </p>
+        </div>
+    </div>
+
+    <div class="chat-area">
+        <div class="messages" id="messages">
+            <!-- Chat history goes here -->
+            <div class="message agent">
+                <div class="message-label">System (Ramesh)</div>
+                Hello! I am monitoring my WhatsApp for any scam messages. Send me a "scam" message to see how I handle
+                it!
+            </div>
+        </div>
+
+        <div class="input-area">
+            <input type="text" id="userInput"
+                placeholder="Simulate a Scammer (e.g., 'You won a lottery, send UPI details')" />
+            <button id="sendBtn">Send Scam</button>
+        </div>
+    </div>
+
+    <script>
+        const messagesDiv = document.getElementById('messages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const intelContainer = document.getElementById('intel-container');
+        const scamScoreEl = document.getElementById('scam-score');
+        const statusBadge = document.getElementById('status-badge');
+
+        const sessionId = 'session-' + Math.random().toString(36).substr(2, 9);
+
+        // Helper to add message
+        function addMessage(text, isAgent) {
+            const div = document.createElement('div');
+            div.className = `message ${isAgent ? 'agent' : 'scammer'}`;
+            div.innerHTML = `
+                <div class="message-label">${isAgent ? 'Ramesh (AI Agent)' : 'Scammer (You)'}</div>
+                ${text}
+            `;
+            messagesDiv.appendChild(div);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        // Helper to update Sidebar
+        function updateIntelligence(intel) {
+            if (!intel) return;
+
+            // Update Score
+            scamScoreEl.innerText = intel.scam_score || 0;
+            if (intel.scam_detected) {
+                statusBadge.className = 'badge danger';
+                statusBadge.innerText = 'SCAM DETECTED';
+            }
+
+            // Update Intel List
+            const items = [];
+            if (intel.upi_id && intel.upi_id.length > 0) items.push(...intel.upi_id.map(i => `UPI: ${i}`));
+            if (intel.phone_numbers && intel.phone_numbers.length > 0) items.push(...intel.phone_numbers.map(i => `Phone: ${i}`));
+            if (intel.bank_accounts && intel.bank_accounts.length > 0) items.push(...intel.bank_accounts.map(i => `Bank: ${i}`));
+
+            if (items.length > 0) {
+                intelContainer.innerHTML = items.map(item => `<div class="detected-item">${item}</div>`).join('');
+            }
+        }
+
+        // Send Message
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            addMessage(text, false); // Add user message
+            userInput.value = '';
+            userInput.disabled = true;
+            sendBtn.disabled = true;
+
+            try {
+                const response = await fetch('/api/v1/engage', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message: text,
+                        conversation_id: sessionId
+                    })
+                });
+
+                const data = await response.json();
+
+                // Add Agent Reply (Mapped from 'agent_reply')
+                addMessage(data.agent_reply, true);
+
+                // Update Sidebar (Mapped from 'extracted_intelligence')
+                updateIntelligence(data.extracted_intelligence);
+
+            } catch (error) {
+                console.error(error);
+                addMessage("Error connecting to server.", true);
+            } finally {
+                userInput.disabled = false;
+                sendBtn.disabled = false;
+                userInput.focus();
+            }
+        }
+
+        // Event Listeners
+        sendBtn.addEventListener('click', sendMessage);
+        userInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+</body>
+
+</html>
